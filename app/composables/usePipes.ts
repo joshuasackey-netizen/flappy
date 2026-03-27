@@ -45,58 +45,56 @@ export function usePipes(canvasWidth: number, canvasHeight: number, groundHeight
       pipe.x -= PIPE_SPEED * dt
     }
 
-    // Remove off-screen pipes
     while (pipes.length > 0 && pipes[0].x < -PIPE_WIDTH) {
       pipes.shift()
     }
   }
 
-  function render(ctx: CanvasRenderingContext2D) {
-    for (const pipe of pipes) {
-      // Top pipe
-      const topHeight = pipe.gapY
-      renderPipe(ctx, pipe.x, 0, pipe.width, topHeight, false)
+  function render(ctx: CanvasRenderingContext2D, theme?: { pipeLight: string; pipeDark: string }) {
+    const light = theme?.pipeLight ?? '#6ece6e'
+    const dark = theme?.pipeDark ?? '#3a8e3a'
 
-      // Bottom pipe
+    for (const pipe of pipes) {
+      const topHeight = pipe.gapY
+      renderPipe(ctx, pipe.x, 0, pipe.width, topHeight, false, light, dark)
+
       const bottomY = pipe.gapY + pipe.gapHeight
       const bottomHeight = canvasHeight - groundHeight - bottomY
-      renderPipe(ctx, pipe.x, bottomY, pipe.width, bottomHeight, true)
+      renderPipe(ctx, pipe.x, bottomY, pipe.width, bottomHeight, true, light, dark)
     }
   }
 
   function renderPipe(
     ctx: CanvasRenderingContext2D,
     x: number, y: number, w: number, h: number,
-    isBottom: boolean
+    isBottom: boolean,
+    light: string, dark: string
   ) {
-    // Main body
     const gradient = ctx.createLinearGradient(x, 0, x + w, 0)
-    gradient.addColorStop(0, '#4a9e4a')
-    gradient.addColorStop(0.3, '#6ece6e')
-    gradient.addColorStop(0.5, '#7ede7e')
-    gradient.addColorStop(0.7, '#6ece6e')
-    gradient.addColorStop(1, '#3a8e3a')
+    gradient.addColorStop(0, dark)
+    gradient.addColorStop(0.3, light)
+    gradient.addColorStop(0.5, light)
+    gradient.addColorStop(0.7, light)
+    gradient.addColorStop(1, dark)
     ctx.fillStyle = gradient
     ctx.fillRect(x, y, w, h)
 
-    // Border
-    ctx.strokeStyle = '#2d6e2d'
+    ctx.strokeStyle = dark
     ctx.lineWidth = 2
     ctx.strokeRect(x, y, w, h)
 
-    // Cap
     const capHeight = 26
     const capOverhang = 6
     const capY = isBottom ? y : y + h - capHeight
     const capGradient = ctx.createLinearGradient(x - capOverhang, 0, x + w + capOverhang, 0)
-    capGradient.addColorStop(0, '#3a8e3a')
-    capGradient.addColorStop(0.3, '#5ebe5e')
-    capGradient.addColorStop(0.5, '#6ece6e')
-    capGradient.addColorStop(0.7, '#5ebe5e')
-    capGradient.addColorStop(1, '#2d6e2d')
+    capGradient.addColorStop(0, dark)
+    capGradient.addColorStop(0.3, light)
+    capGradient.addColorStop(0.5, light)
+    capGradient.addColorStop(0.7, light)
+    capGradient.addColorStop(1, dark)
     ctx.fillStyle = capGradient
     ctx.fillRect(x - capOverhang, capY, w + capOverhang * 2, capHeight)
-    ctx.strokeStyle = '#2d6e2d'
+    ctx.strokeStyle = dark
     ctx.strokeRect(x - capOverhang, capY, w + capOverhang * 2, capHeight)
   }
 
